@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pulsar 3
+Comment=HATOR Pulsar 3 lighting control
+Exec=pulsar3-gui
+Icon=input-mouse
+Categories=Settings;HardwareSettings;

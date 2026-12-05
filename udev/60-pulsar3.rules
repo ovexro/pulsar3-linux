@@ -1,0 +1,2 @@
+# Let the logged-in desktop user talk to the HATOR Pulsar 3
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="379a", ATTR{idProduct}=="3910", TAG+="uaccess"
