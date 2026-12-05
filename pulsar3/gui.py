@@ -4,7 +4,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from . import device  # noqa: E402
+from . import device, settings  # noqa: E402
 
 CSS = b"""
 .p3 { background: #121316; color: #e8e8ea; }
@@ -103,26 +103,35 @@ def content():
     root.pack_start(inner, True, True, 0)
     inner.set_size_request(340, -1)
 
-    brightness, speed = slider(0, 4, 4), slider(1, 5, 3)
+    saved = settings.load()
+    brightness = slider(0, 4, saved["brightness"])
+    speed = slider(1, 5, saved["speed"])
 
     def mode_changed(value):
         brightness.set_sensitive(value != "off")
         speed.set_sensitive(value != "off")
 
-    mode = Choice(MODES, "off", columns=3, on_change=mode_changed)
-    mode_changed("off")
-    rate = Choice([(r, str(r)) for r in (125, 250, 500, 1000)], 1000)
-    dpi = Choice([(n, str(n)) for n in range(1, 7)], 2)
+    mode = Choice(MODES, saved["mode"], columns=3, on_change=mode_changed)
+    mode_changed(saved["mode"])
+    rate = Choice([(r, str(r)) for r in (125, 250, 500, 1000)], saved["rate"])
+    dpi = Choice([(n, str(n)) for n in range(1, 7)], saved["dpi_stage"])
     status = label("Only Off is tested on hardware", "dim", xalign=0.5, wrap=True, max_width_chars=40)
 
     def apply(_button):
+        values = {"mode": mode.value, "rate": rate.value,
+                  "dpi_stage": dpi.value,
+                  "brightness": int(brightness.get_value()),
+                  "speed": int(speed.get_value())}
         try:
-            device.apply(mode=mode.value, rate=rate.value, dpi_stage=dpi.value,
-                         brightness=int(brightness.get_value()),
-                         speed=int(speed.get_value()))
-            status.set_text("Sent to mouse")
+            device.apply(**values)
         except device.DeviceError as e:
             status.set_text(str(e))
+            return
+        try:
+            settings.save(values)
+            status.set_text("Sent to mouse")
+        except OSError:
+            status.set_text("Sent to mouse, but settings were not saved")
 
     button = styled(Gtk.Button(label="Apply"), "apply")
     button.connect("clicked", apply)
@@ -142,7 +151,7 @@ def content():
 
 def main():
     window = Gtk.Window(title="Pulsar 3", resizable=False)
-    window.set_icon_name("input-mouse")
+    window.set_icon_name("pulsar3")
     window.add(content())
     window.connect("destroy", Gtk.main_quit)
     window.show_all()

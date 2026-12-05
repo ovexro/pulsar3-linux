@@ -50,8 +50,9 @@ systemd-logind (`uaccess`).
 | Polling rate, DPI stage | Experimental |
 | Colours, button mapping | Not implemented |
 
-Every command also sets the polling rate and DPI stage (default 1000 Hz,
-stage 2). The tool cannot read the current settings.
+Every command also sets the polling rate and DPI stage. The tool cannot read
+them from the mouse, so it remembers what it last applied
+(`~/.config/pulsar3/settings.json`). On first use: 1000 Hz, stage 2.
 
 Use at your own risk. It does not flash firmware.
 

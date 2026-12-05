@@ -16,6 +16,9 @@ for pair in pulsar3:cli pulsar3-gui:gui; do
     chmod +x "$bin/${pair%:*}"
 done
 sed "s|^Exec=.*|Exec=$bin/pulsar3-gui|" data/pulsar3.desktop > "$HOME/.local/share/applications/pulsar3.desktop"
+icons="$HOME/.local/share/icons/hicolor/scalable/apps"
+mkdir -p "$icons"
+cp data/pulsar3.svg "$icons/"
 sudo install -m 644 udev/60-pulsar3.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=379a
