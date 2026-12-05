@@ -115,7 +115,7 @@ def content():
     mode_changed(saved["mode"])
     rate = Choice([(r, str(r)) for r in (125, 250, 500, 1000)], saved["rate"])
     dpi = Choice([(n, str(n)) for n in range(1, 7)], saved["dpi_stage"])
-    status = label("Only Off is tested on hardware", "dim", xalign=0.5, wrap=True, max_width_chars=40)
+    status = label("All lighting modes tested on hardware", "dim", xalign=0.5, wrap=True, max_width_chars=40)
 
     def apply(_button):
         values = {"mode": mode.value, "rate": rate.value,

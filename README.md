@@ -1,5 +1,7 @@
 # pulsar3-linux
 
+[![tests](https://github.com/ovexro/pulsar3-linux/actions/workflows/tests.yml/badge.svg)](https://github.com/ovexro/pulsar3-linux/actions/workflows/tests.yml)
+
 Unofficial Linux tool to control the lighting of the **HATOR Pulsar 3** wired
 mouse (USB `379a:3910`). Not affiliated with HATOR.
 
@@ -11,8 +13,9 @@ mouse (USB `379a:3910`). Not affiliated with HATOR.
     cd pulsar3-linux
     ./install.sh
 
-No `git`? Use **Code → Download ZIP** on GitHub, unzip, and run `sh install.sh`
-in that folder.
+No `git`? Download the ZIP from the
+[latest release](https://github.com/ovexro/pulsar3-linux/releases/latest),
+unzip it, and run `sh install.sh` in that folder.
 
 Run it as your normal user. It asks for your password once, to add a udev rule
 so the tool works without `sudo`.
@@ -45,9 +48,10 @@ systemd-logind (`uaccess`).
 
 | Feature | State |
 |---|---|
-| `off` | Confirmed on one HTM610-family unit: lights off, scroll wheel stays lit |
-| Other modes, brightness, speed | Experimental, not tested on hardware |
-| Polling rate, DPI stage | Experimental |
+| All lighting modes | Confirmed on one HTM610-family unit; with `off` the scroll wheel stays lit |
+| Settings after replugging | Kept by the mouse |
+| Brightness, speed | Confirmed on the same unit |
+| Polling rate, DPI stage | Work on the same unit; actual polling frequency not measured |
 | Colours, button mapping | Not implemented |
 
 Every command also sets the polling rate and DPI stage. The tool cannot read
@@ -70,3 +74,8 @@ interoperability. No vendor code or files are included.
 ## Tests
 
     python3 -m unittest
+
+## Reports
+
+Tried it on your mouse? Please open a
+[device report](https://github.com/ovexro/pulsar3-linux/issues/new?template=device-report.md).

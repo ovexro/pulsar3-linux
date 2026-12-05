@@ -1,6 +1,6 @@
 """Packets for the SetParameter_0 command (no I/O here)."""
 
-# Order used by the vendor software. Only "off" is confirmed on hardware.
+# Order used by the vendor software. All modes confirmed on hardware.
 MODES = {"off": 0, "static": 1, "breath": 2, "neon": 3,
          "wave": 4, "press-on": 5, "horse-race": 7}
 RATES = {1000: 1, 500: 2, 250: 4, 125: 8}
