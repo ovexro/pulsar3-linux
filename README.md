@@ -5,11 +5,39 @@ mouse (USB `379a:3910`). Not affiliated with HATOR.
 
 ## Install
 
-Needs Python 3, and PyGObject with GTK 3 for the window.
-
+    git clone https://github.com/ovexro/pulsar3-linux.git
+    cd pulsar3-linux
     ./install.sh
-    pulsar3 off        # command line
-    pulsar3-gui        # window
+
+No `git`? Use **Code → Download ZIP** on GitHub, unzip, and run `sh install.sh`
+in that folder.
+
+Run it as your normal user. It asks for your password once, to add a udev rule
+so the tool works without `sudo`.
+
+## Use
+
+Open **Pulsar 3** from the application menu, choose `off`, press **Apply**.
+
+Or from a terminal:
+
+    pulsar3 off
+
+If the command is not found, log out and in again, or use
+`~/.local/bin/pulsar3`.
+
+Requirements: Linux with Python 3. The window also needs PyGObject and GTK 3
+(`sudo apt install python3-gi gir1.2-gtk-3.0`). The udev rule relies on
+systemd-logind (`uaccess`).
+
+## Uninstall
+
+    ./uninstall.sh
+
+## Troubleshooting
+
+- *no permission*: unplug the mouse and plug it back in.
+- *not found*: check that `lsusb` lists `379a:3910`.
 
 ## Status
 
