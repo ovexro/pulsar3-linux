@@ -35,6 +35,13 @@ Requirements: Linux with Python 3. The window also needs PyGObject and GTK 3
 (`sudo apt install python3-gi gir1.2-gtk-3.0`). The udev rule relies on
 systemd-logind (`uaccess`).
 
+## Tray icon
+
+On desktops with XApp status icons (tested target: Cinnamon), closing the
+window keeps the tool in the tray. Left click shows or hides the window; right
+click changes mode, brightness and speed at once, toggles **Start at login**,
+or quits. Without a tray, closing the window quits.
+
 ## Uninstall
 
     ./uninstall.sh

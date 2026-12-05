@@ -1,10 +1,12 @@
+import sys
+
 import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gtk  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import device, settings  # noqa: E402
+from . import device, settings, tray  # noqa: E402
 
 CSS = b"""
 .p3 { background: #121316; color: #e8e8ea; }
@@ -54,6 +56,7 @@ class Choice:
         self.widget = Gtk.Grid(row_spacing=6, column_spacing=6,
                                column_homogeneous=True)
         self.value = active
+        self.buttons = {}
         first = None
         columns = columns or len(options)
         for i, (value, text) in enumerate(options):
@@ -61,9 +64,13 @@ class Choice:
             first = first or button
             button.set_mode(False)  # look like a button, not a radio dot
             button.set_hexpand(True)
+            self.buttons[value] = button
             button.set_active(value == active)
             button.connect("toggled", self._toggled, value, on_change)
             self.widget.attach(button, i % columns, i // columns, 1, 1)
+
+    def select(self, value):
+        self.buttons[value].set_active(True)
 
     def _toggled(self, button, value, on_change):
         if button.get_active():
@@ -89,8 +96,24 @@ def card(*rows):
     return box
 
 
-def content():
-    """Build the window body."""
+def apply_settings(values):
+    """Send to the mouse and remember. Returns (sent, message)."""
+    try:
+        device.apply(**values)
+    except device.DeviceError as e:
+        return False, str(e)
+    try:
+        settings.save(values)
+    except OSError:
+        return True, "Sent to mouse, but settings were not saved"
+    return True, "Sent to mouse"
+
+
+def content(on_applied=None):
+    """Build the window body.
+
+    The returned widget has show_values(values) and show_status(text).
+    """
     provider = Gtk.CssProvider()
     provider.load_from_data(CSS)
     Gtk.StyleContext.add_provider_for_screen(
@@ -122,16 +145,10 @@ def content():
                   "dpi_stage": dpi.value,
                   "brightness": int(brightness.get_value()),
                   "speed": int(speed.get_value())}
-        try:
-            device.apply(**values)
-        except device.DeviceError as e:
-            status.set_text(str(e))
-            return
-        try:
-            settings.save(values)
-            status.set_text("Sent to mouse")
-        except OSError:
-            status.set_text("Sent to mouse, but settings were not saved")
+        sent, message = apply_settings(values)
+        status.set_text(message)
+        if sent and on_applied:
+            on_applied(values)
 
     button = styled(Gtk.Button(label="Apply"), "apply")
     button.connect("clicked", apply)
@@ -146,17 +163,85 @@ def content():
                  label("DPI STAGE", "section"), dpi.widget),
             button, status):
         inner.pack_start(widget, False, False, 0)
+
+    def show_values(values):
+        mode.select(values["mode"])
+        rate.select(values["rate"])
+        dpi.select(values["dpi_stage"])
+        brightness.set_value(values["brightness"])
+        speed.set_value(values["speed"])
+
+    root.show_values = show_values
+    root.show_status = status.set_text
     return root
 
 
+class App(Gtk.Application):
+    """Single instance: starting it again just shows the window."""
+
+    def __init__(self):
+        super().__init__(application_id="io.github.ovexro.Pulsar3",
+                         flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.window = self.body = self.tray = None
+
+    def do_command_line(self, command_line):
+        hidden = "--hidden" in command_line.get_arguments()[1:]
+        if self.window is None:
+            self._build()
+            if hidden:
+                # give the panel a moment; never stay hidden without an icon
+                GLib.timeout_add(3000, self._show_if_no_tray)
+                return 0
+        self.show_window()
+        return 0
+
+    def _build(self):
+        self.window = Gtk.ApplicationWindow(
+            application=self, title="Pulsar 3", resizable=False)
+        self.window.set_icon_name("pulsar3")
+        self.body = content(on_applied=lambda _v: self.tray and self.tray.sync())
+        self.body.show_all()
+        self.window.add(self.body)
+        self.window.connect("delete-event", self._on_close)
+        self.tray = tray.create(self)
+
+    def _on_close(self, window, _event):
+        if self.tray and self.tray.visible():
+            window.hide()
+            return True  # keep running in the tray
+        return False
+
+    def _show_if_no_tray(self):
+        if not (self.tray and self.tray.visible()):
+            self.show_window()
+        return False
+
+    def show_window(self):
+        self.window.present()
+
+    def toggle_window(self):
+        if self.window.get_visible():
+            self.window.hide()
+        else:
+            self.body.show_values(settings.load())
+            self.window.present()
+
+    def change(self, **changes):
+        """Apply a change made from the tray on top of the saved settings."""
+        values = dict(settings.load(), **changes)
+        sent, message = apply_settings(values)
+        self.body.show_status(message)
+        if sent:
+            self.body.show_values(values)
+        else:
+            self.show_window()  # make the error visible
+        self.tray.sync()
+
+
 def main():
-    window = Gtk.Window(title="Pulsar 3", resizable=False)
-    window.set_icon_name("pulsar3")
-    window.add(content())
-    window.connect("destroy", Gtk.main_quit)
-    window.show_all()
-    Gtk.main()
+    GLib.set_prgname("pulsar3")
+    return App().run(sys.argv)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
