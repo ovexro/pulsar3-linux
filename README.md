@@ -3,6 +3,8 @@
 Unofficial Linux tool to control the lighting of the **HATOR Pulsar 3** wired
 mouse (USB `379a:3910`). Not affiliated with HATOR.
 
+![Pulsar 3 window](docs/screenshot.png)
+
 ## Install
 
     git clone https://github.com/ovexro/pulsar3-linux.git
